@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GET 200 · Book 1 · Unit 6 · Food</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fffdf7;
+  --ink: #1c1a14;
+  --paper: #ffffff;
+  --rule: #e8e0d0;
+  --accent: #b85c1a;
+  --green: #2e7d52;
+  --blue: #1a5c8b;
+  --gold: #c8930a;
+  --correct: #2e7d52;
+  --wrong: #b85c1a;
+  --pending: #c8930a;
+  --muted: #7a7060;
+  --r: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--ink); color: #fff;
+  padding: 10px 20px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.topbar-title {
+  font-family: 'Fraunces', serif;
+  font-size: 14px; font-weight: 700; flex: 1;
+  letter-spacing: .02em;
+}
+.topbar-title span { color: var(--gold); font-style: italic; }
+.prog-wrap { display: flex; align-items: center; gap: 10px; }
+.prog-track { width: 130px; height: 3px; background: rgba(255,255,255,.18); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width .4s; width: 0; }
+.prog-label { font-size: 12px; color: rgba(255,255,255,.6); white-space: nowrap; }
+.prog-label b { color: #fff; }
+
+/* HEADER */
+header {
+  max-width: 840px; margin: 0 auto;
+  padding: 50px 24px 28px;
+  border-bottom: 1px solid var(--rule);
+}
+.book-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 3px;
+  margin-bottom: 16px;
+}
+.header-grid { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
+h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(30px, 5.5vw, 52px);
+  font-weight: 900; line-height: 1.05;
+  color: var(--ink);
+}
+h1 em { color: var(--accent); font-style: italic; }
+.header-sub { margin-top: 8px; font-size: 13.5px; color: var(--muted); font-style: italic; }
+.food-icon {
+  font-size: 64px; line-height: 1;
+  opacity: .85;
+}
+.meta-row { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.meta-chip {
+  font-size: 12px; color: var(--muted);
+  border: 1px solid var(--rule); background: var(--paper);
+  padding: 5px 13px; border-radius: 20px;
+}
+.meta-chip b { color: var(--ink); }
+
+/* MAIN */
+main { max-width: 840px; margin: 0 auto; padding: 0 16px; }
+
+/* SECTION */
+.sec-head { margin: 44px 0 5px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sec-n {
+  font-family: 'Fraunces', serif;
+  font-size: 38px; font-weight: 900;
+  color: var(--rule); line-height: 1; flex-shrink: 0;
+}
+.sec-title {
+  font-family: 'Fraunces', serif;
+  font-size: 18px; font-weight: 700; color: var(--ink);
+}
+.sec-badge {
+  margin-left: auto;
+  font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 3px;
+  background: var(--ink); color: #fff;
+}
+.sec-badge.grammar { background: var(--blue); }
+.sec-badge.vocab { background: var(--green); }
+.sec-badge.cond { background: var(--accent); }
+.sec-badge.ai { background: var(--gold); color: var(--ink); }
+.sec-hr { height: 1px; background: var(--rule); margin-bottom: 8px; }
+.sec-desc { font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 18px; }
+
+/* MCQ CARD */
+.qc {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--rule);
+  border-radius: var(--r);
+  padding: 18px 20px; margin-bottom: 12px;
+  transition: border-left-color .2s;
+}
+.qc:focus-within { border-left-color: var(--blue); }
+.qn { font-size: 10px; font-weight: 600; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.qt { font-size: 15px; line-height: 1.65; margin-bottom: 14px; }
+.opts { display: flex; flex-direction: column; gap: 7px; }
+.opt {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 13px; border: 1px solid var(--rule);
+  border-radius: 6px; cursor: pointer;
+  font-size: 14px; background: var(--bg);
+  transition: all .15s;
+}
+.opt:hover { background: #f5f0e8; border-color: #ccc4b0; }
+.opt input[type="radio"] { display: none; }
+.odot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid #bbb; flex-shrink: 0;
+  position: relative; transition: all .15s;
+}
+.opt input:checked ~ .odot { border-color: var(--blue); background: var(--blue); }
+.opt input:checked ~ .odot::after { content:''; position:absolute; inset:3px; background:#fff; border-radius:50%; }
+.opt.correct { border-color: var(--correct); background: rgba(46,125,82,.07); }
+.opt.wrong { border-color: var(--wrong); background: rgba(184,92,26,.07); }
+.opt.correct .odot { border-color: var(--correct); background: var(--correct); }
+.opt.wrong .odot { border-color: var(--wrong); background: var(--wrong); }
+
+/* FILL CARD */
+.fc {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--rule);
+  border-radius: var(--r);
+  padding: 18px 20px; margin-bottom: 12px;
+}
+.ft { font-size: 15px; line-height: 2.2; }
+.fi {
+  background: transparent; border: none;
+  border-bottom: 2px solid var(--accent);
+  font-size: 15px; font-family: 'DM Sans', sans-serif;
+  color: var(--accent); font-style: italic;
+  width: 150px; outline: none; padding: 0 6px;
+  text-align: center; transition: border-color .2s;
+}
+.fi:focus { border-color: var(--blue); }
+.fi.correct { border-color: var(--correct); color: var(--correct); }
+.fi.wrong { border-color: var(--wrong); color: var(--wrong); }
+.fi-wide { width: 200px; }
+.fi-sm { width: 100px; }
+
+/* FEEDBACK */
+.fb { font-size: 12.5px; margin-top: 9px; padding: 7px 11px; border-radius: 5px; display: none; }
+.fb.show { display: block; }
+.fb.ok { background: rgba(46,125,82,.1); color: var(--correct); }
+.fb.err { background: rgba(184,92,26,.1); color: var(--wrong); }
+
+/* AI VOCAB CARD */
+.vc {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--r);
+  padding: 18px 20px; margin-bottom: 12px;
+  position: relative;
+}
+.v-word { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.v-pos { font-size: 11px; color: var(--muted); font-style: italic; margin-bottom: 11px; }
+.v-prompt { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.v-ta {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--rule); border-radius: 6px;
+  font-size: 14px; font-family: 'DM Sans', sans-serif;
+  color: var(--ink); padding: 10px 13px;
+  resize: vertical; min-height: 58px;
+  outline: none; transition: border-color .2s; line-height: 1.6;
+}
+.v-ta:focus { border-color: var(--gold); }
+.v-ta.correct { border-color: var(--correct); }
+.v-ta.wrong { border-color: var(--wrong); }
+.ai-badge {
+  position: absolute; top: 14px; right: 16px;
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  background: var(--gold); color: #fff;
+  padding: 2px 8px; border-radius: 3px; text-transform: uppercase;
+}
+.ai-st { margin-top: 8px; font-size: 12.5px; padding: 6px 10px; border-radius: 5px; display: none; }
+.ai-st.checking { display:block; background:rgba(200,147,10,.1); color:var(--gold); }
+.ai-st.ok { display:block; background:rgba(46,125,82,.1); color:var(--correct); }
+.ai-st.err { display:block; background:rgba(184,92,26,.1); color:var(--wrong); }
+
+/* STUDENT BOX */
+.sbox {
+  background: var(--paper); border: 2px solid var(--ink);
+  border-radius: var(--r); padding: 24px; margin-top: 36px;
+}
+.sbox-title { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.srow { display: flex; gap: 14px; flex-wrap: wrap; }
+.sfield { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 180px; }
+.slabel { font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.sinput {
+  background: var(--bg); border: 1px solid var(--rule);
+  border-radius: 6px; font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink); padding: 9px 13px; outline: none;
+  transition: border-color .2s;
+}
+.sinput:focus { border-color: var(--blue); }
+#nwarn { display:none; font-size:12px; color:var(--wrong); margin-top:6px; }
+
+/* BUTTONS */
+.btn-row { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.btn {
+  font-family: 'DM Sans', sans-serif; font-weight: 600;
+  font-size: 13px; letter-spacing: .05em; text-transform: uppercase;
+  padding: 12px 28px; border-radius: 5px;
+  border: none; cursor: pointer; transition: all .18s;
+}
+.btn-p { background: var(--accent); color: #fff; box-shadow: 3px 3px 0 rgba(0,0,0,.12); }
+.btn-p:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 rgba(0,0,0,.18); }
+.btn-s { background: transparent; border: 1.5px solid var(--rule); color: var(--muted); }
+.btn-s:hover { border-color: var(--ink); color: var(--ink); }
+
+/* RESULTS */
+#results {
+  display: none; margin-top: 36px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.res-top {
+  background: var(--ink); color: #fff;
+  padding: 36px; text-align: center;
+}
+.score-big {
+  font-family: 'Fraunces', serif; font-size: 76px; font-weight: 900;
+  color: var(--gold); line-height: 1;
+}
+.score-sub { font-size: 14px; color: rgba(255,255,255,.55); margin: 4px 0 18px; }
+.res-title { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.res-note { font-size: 14px; color: rgba(255,255,255,.7); line-height: 1.6; max-width: 440px; margin: 0 auto 24px; }
+.res-grid { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.res-cell {
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px; padding: 14px 18px; min-width: 85px; text-align: center;
+}
+.res-num { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 900; color: var(--gold); }
+.res-label { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 2px; }
+.sub-msg {
+  display: none; margin-top: 18px;
+  font-size: 13px; padding: 10px 16px; border-radius: 6px;
+}
+.sub-msg.sending { display:block; background:rgba(200,147,10,.15); color:var(--gold); }
+.sub-msg.sent { display:block; background:rgba(46,125,82,.15); color:#5db88a; }
+.sub-msg.error { display:block; background:rgba(184,92,26,.15); color:#e8906a; }
+
+@media(max-width:600px){
+  .header-grid { grid-template-columns: 1fr; }
+  .food-icon { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">GET 200 · Book 1 · <span>Unit 6 — Food</span></div>
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="pFill"></div></div>
+    <div class="prog-label"><b id="pCount">0</b> / <b id="pTotal">0</b></div>
+  </div>
+</div>
+
+<header>
+  <div class="book-tag">📗 GET 200 · Book 1 · B1–B2</div>
+  <div class="header-grid">
+    <div>
+      <h1>Unit 6 · <em>Food</em></h1>
+      <p class="header-sub">Vocabulary · Grammar · Conditionals · AI Vocab Check</p>
+      <div class="meta-row">
+        <div class="meta-chip">📋 <b>6 Parts</b></div>
+        <div class="meta-chip">⏱ <b>~35 min</b></div>
+        <div class="meta-chip">🎯 <b>26 questions</b></div>
+        <div class="meta-chip">🤖 <b>AI vocab check</b></div>
+      </div>
+    </div>
+    <div class="food-icon">🍽️</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════ PART 1 · VOCABULARY ══════ -->
+<div class="sec-head">
+  <div class="sec-n">01</div>
+  <div class="sec-title">Vocabulary in Context</div>
+  <div class="sec-badge vocab">5 pts</div>
+</div>
+<div class="sec-hr"></div>
+<div class="sec-desc">Choose the best word or phrase (a–d) to complete each sentence.</div>
+
+<div class="qc" id="q1">
+  <div class="qn">Question 1</div>
+  <div class="qt">The most common ___ about the food in our school canteen is that the portions are too small.</div>
+  <div class="opts" data-correct="b">
+    <label class="opt"><input type="radio" name="q1" value="a"><span class="odot"></span>reaction</label>
+    <label class="opt"><input type="radio" name="q1" value="b"><span class="odot"></span>complaint</label>
+    <label class="opt"><input type="radio" name="q1" value="c"><span class="odot"></span>comment</label>
+    <label class="opt"><input type="radio" name="q1" value="d"><span class="odot"></span>suggestion</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="q2">
+  <div class="qn">Question 2</div>
+  <div class="qt">Last night we had our evening ___ at a Thai restaurant. The food was absolutely delicious.</div>
+  <div class="opts" data-correct="a">
+    <label class="opt"><input type="radio" name="q2" value="a"><span class="odot"></span>meal</label>
+    <label class="opt"><input type="radio" name="q2" value="b"><span class="odot"></span>dish</label>
+    <label class="opt"><input type="radio" name="q2" value="c"><span class="odot"></span>course</label>
+    <label class="opt"><input type="radio" name="q2" value="d"><span class="odot"></span>serving</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="q3">
+  <div class="qn">Question 3</div>
+  <div class="qt">___ food is quick and cheap, but it isn't very healthy and often contains too much salt and sugar.</div>
+  <div class="opts" data-correct="c">
+    <label class="opt"><input type="radio" name="q3" value="a"><span class="odot"></span>Fast</label>
+    <label class="opt"><input type="radio" name="q3" value="b"><span class="odot"></span>Processed</label>
+    <label class="opt"><input type="radio" name="q3" value="c"><span class="odot"></span>Convenience</label>
+    <label class="opt"><input type="radio" name="q3" value="d"><span class="odot"></span>Takeaway</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="q4">
+  <div class="qn">Question 4</div>
+  <div class="qt">A friend ___ we try the new Italian restaurant. The pasta was outstanding.</div>
+  <div class="opts" data-correct="d">
+    <label class="opt"><input type="radio" name="q4" value="a"><span class="odot"></span>told</label>
+    <label class="opt"><input type="radio" name="q4" value="b"><span class="odot"></span>advised</label>
+    <label class="opt"><input type="radio" name="q4" value="c"><span class="odot"></span>proposed</label>
+    <label class="opt"><input type="radio" name="q4" value="d"><span class="odot"></span>recommended</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="q5">
+  <div class="qn">Question 5</div>
+  <div class="qt">The food smelled so ___ that I didn't even touch it. Everyone at the table felt the same.</div>
+  <div class="opts" data-correct="b">
+    <label class="opt"><input type="radio" name="q5" value="a"><span class="odot"></span>terrific</label>
+    <label class="opt"><input type="radio" name="q5" value="b"><span class="odot"></span>terrible</label>
+    <label class="opt"><input type="radio" name="q5" value="c"><span class="odot"></span>awful</label>
+    <label class="opt"><input type="radio" name="q5" value="d"><span class="odot"></span>dreadful</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<!-- ══════ PART 2 · GRAMMAR: USED TO / WOULD ══════ -->
+<div class="sec-head">
+  <div class="sec-n">02</div>
+  <div class="sec-title">Grammar — <em>used to</em> / <em>would</em> / <em>be used to</em></div>
+  <div class="sec-badge grammar">5 pts</div>
+</div>
+<div class="sec-hr"></div>
+<div class="sec-desc">Choose the correct form to complete each sentence. Think carefully about whether the action is a past habit, a past state, or an ongoing familiarity.</div>
+
+<div class="qc" id="g1">
+  <div class="qn">Question 6</div>
+  <div class="qt">When I was a child, we ___ have a big family dinner every Sunday. My grandmother always cooked.</div>
+  <div class="opts" data-correct="c">
+    <label class="opt"><input type="radio" name="g1" value="a"><span class="odot"></span>are used to</label>
+    <label class="opt"><input type="radio" name="g1" value="b"><span class="odot"></span>get used to</label>
+    <label class="opt"><input type="radio" name="g1" value="c"><span class="odot"></span>used to</label>
+    <label class="opt"><input type="radio" name="g1" value="d"><span class="odot"></span>were used to</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="g2">
+  <div class="qn">Question 7</div>
+  <div class="qt">She didn't ___ spicy food, but now she loves it since moving to India.</div>
+  <div class="opts" data-correct="a">
+    <label class="opt"><input type="radio" name="g2" value="a"><span class="odot"></span>use to eat</label>
+    <label class="opt"><input type="radio" name="g2" value="b"><span class="odot"></span>used to eating</label>
+    <label class="opt"><input type="radio" name="g2" value="c"><span class="odot"></span>be used to eat</label>
+    <label class="opt"><input type="radio" name="g2" value="d"><span class="odot"></span>would eat</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="g3">
+  <div class="qn">Question 8</div>
+  <div class="qt">After living in Japan for two years, he is fully ___ eating raw fish every day.</div>
+  <div class="opts" data-correct="b">
+    <label class="opt"><input type="radio" name="g3" value="a"><span class="odot"></span>used to eat</label>
+    <label class="opt"><input type="radio" name="g3" value="b"><span class="odot"></span>used to eating</label>
+    <label class="opt"><input type="radio" name="g3" value="c"><span class="odot"></span>use to eat</label>
+    <label class="opt"><input type="radio" name="g3" value="d"><span class="odot"></span>would eat</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="g4">
+  <div class="qn">Question 9</div>
+  <div class="qt">When we were students, my flatmates ___ cook a big pot of soup every weekend to save money.</div>
+  <div class="opts" data-correct="d">
+    <label class="opt"><input type="radio" name="g4" value="a"><span class="odot"></span>used to</label>
+    <label class="opt"><input type="radio" name="g4" value="b"><span class="odot"></span>are used to</label>
+    <label class="opt"><input type="radio" name="g4" value="c"><span class="odot"></span>were used to</label>
+    <label class="opt"><input type="radio" name="g4" value="d"><span class="odot"></span>would</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="g5">
+  <div class="qn">Question 10</div>
+  <div class="qt">It took a while, but she is finally ___ having lunch at 12:00 instead of 2:00.</div>
+  <div class="opts" data-correct="c">
+    <label class="opt"><input type="radio" name="g5" value="a"><span class="odot"></span>used to have</label>
+    <label class="opt"><input type="radio" name="g5" value="b"><span class="odot"></span>use to having</label>
+    <label class="opt"><input type="radio" name="g5" value="c"><span class="odot"></span>getting used to</label>
+    <label class="opt"><input type="radio" name="g5" value="d"><span class="odot"></span>would have</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<!-- ══════ PART 3 · PAST SIMPLE / PAST CONTINUOUS ══════ -->
+<div class="sec-head">
+  <div class="sec-n">03</div>
+  <div class="sec-title">Grammar — Past Simple &amp; Past Continuous</div>
+  <div class="sec-badge grammar">5 pts</div>
+</div>
+<div class="sec-hr"></div>
+<div class="sec-desc">Fill in the correct past simple or past continuous form of the verb in brackets.</div>
+
+<div class="fc" id="p1">
+  <div class="qn">Question 11</div>
+  <div class="ft">
+    While Mum <input class="fi" data-answer="was cooking" placeholder="cook"> dinner, the phone rang and she burnt the sauce.
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="fc" id="p2">
+  <div class="qn">Question 12</div>
+  <div class="ft">
+    I <input class="fi" data-answer="tried" placeholder="try"> sushi for the first time last summer and I absolutely loved it.
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="fc" id="p3">
+  <div class="qn">Question 13</div>
+  <div class="ft">
+    The chef <input class="fi" data-answer="was preparing" placeholder="prepare"> a special dish when the restaurant inspector arrived unexpectedly.
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="fc" id="p4">
+  <div class="qn">Question 14</div>
+  <div class="ft">
+    We <input class="fi" data-answer="ate / had" placeholder="eat/have"> at that new café yesterday. The prices were surprisingly reasonable.
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="fc" id="p5">
+  <div class="qn">Question 15</div>
+  <div class="ft">
+    They <input class="fi fi-wide" data-answer="were discussing" placeholder="discuss"> the menu when the waiter came to take their order.
+  </div>
+  <div class="fb"></div>
+</div>
+
+<!-- ══════ PART 4 · LINKING WORDS + WORD FORMATION ══════ -->
+<div class="sec-head">
+  <div class="sec-n">04</div>
+  <div class="sec-title">Use of English — Linking &amp; Word Formation</div>
+  <div class="sec-badge vocab">4 pts</div>
+</div>
+<div class="sec-hr"></div>
+<div class="sec-desc">Questions 16–17: complete with the correct linking word. Questions 18–19: use the word in capitals to form the correct word for the gap.</div>
+
+<div class="fc" id="u1">
+  <div class="qn">Question 16</div>
+  <div class="ft">
+    Eating out regularly can be expensive. <input class="fi fi-wide" data-answer="However / Moreover / Furthermore / In addition" placeholder="linking word">, you don't get to practise your cooking skills.
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="fc" id="u2">
+  <div class="qn">Question 17</div>
+  <div class="ft">
+    The restaurant was fully booked. <input class="fi fi-wide" data-answer="As a result / Therefore / Consequently" placeholder="linking word">, we decided to order a takeaway instead.
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="fc" id="u3">
+  <div class="qn">Question 18</div>
+  <div class="ft">
+    The food critic wrote a very positive <input class="fi fi-wide" data-answer="review" placeholder="REVIEW → ?"> of the new restaurant in the local newspaper. &nbsp;<strong>REVIEW</strong>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="fc" id="u4">
+  <div class="qn">Question 19</div>
+  <div class="ft">
+    The chef's <input class="fi fi-wide" data-answer="culinary" placeholder="CULINARY → ?"> skills were evident in every single dish that was served that evening. &nbsp;<strong>CULINARY</strong>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<!-- ══════ PART 5 · CONDITIONALS ══════ -->
+<div class="sec-head">
+  <div class="sec-n">05</div>
+  <div class="sec-title">Conditionals — Food Context</div>
+  <div class="sec-badge cond">5 pts</div>
+</div>
+<div class="sec-hr"></div>
+<div class="sec-desc">Choose the correct conditional form (0, 1st, 2nd or 3rd) to complete each sentence about food and eating habits.</div>
+
+<div class="qc" id="c1">
+  <div class="qn">Question 20</div>
+  <div class="qt">If you ___ too much sugar, you will put on weight very quickly.</div>
+  <div class="opts" data-correct="b">
+    <label class="opt"><input type="radio" name="c1" value="a"><span class="odot"></span>would eat</label>
+    <label class="opt"><input type="radio" name="c1" value="b"><span class="odot"></span>eat</label>
+    <label class="opt"><input type="radio" name="c1" value="c"><span class="odot"></span>ate</label>
+    <label class="opt"><input type="radio" name="c1" value="d"><span class="odot"></span>had eaten</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="c2">
+  <div class="qn">Question 21</div>
+  <div class="qt">If you heat milk to 100°C, it ___. This is basic food science.</div>
+  <div class="opts" data-correct="a">
+    <label class="opt"><input type="radio" name="c2" value="a"><span class="odot"></span>boils</label>
+    <label class="opt"><input type="radio" name="c2" value="b"><span class="odot"></span>will boil</label>
+    <label class="opt"><input type="radio" name="c2" value="c"><span class="odot"></span>would boil</label>
+    <label class="opt"><input type="radio" name="c2" value="d"><span class="odot"></span>boiled</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="c3">
+  <div class="qn">Question 22</div>
+  <div class="qt">If I ___ a professional chef, I would open my own restaurant in the city centre.</div>
+  <div class="opts" data-correct="c">
+    <label class="opt"><input type="radio" name="c3" value="a"><span class="odot"></span>am</label>
+    <label class="opt"><input type="radio" name="c3" value="b"><span class="odot"></span>have been</label>
+    <label class="opt"><input type="radio" name="c3" value="c"><span class="odot"></span>were</label>
+    <label class="opt"><input type="radio" name="c3" value="d"><span class="odot"></span>had been</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="c4">
+  <div class="qn">Question 23</div>
+  <div class="qt">We ___ at that restaurant if we had known it was so expensive. We only had €30 between us.</div>
+  <div class="opts" data-correct="d">
+    <label class="opt"><input type="radio" name="c4" value="a"><span class="odot"></span>wouldn't eat</label>
+    <label class="opt"><input type="radio" name="c4" value="b"><span class="odot"></span>won't have eaten</label>
+    <label class="opt"><input type="radio" name="c4" value="c"><span class="odot"></span>didn't eat</label>
+    <label class="opt"><input type="radio" name="c4" value="d"><span class="odot"></span>wouldn't have eaten</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="qc" id="c5">
+  <div class="qn">Question 24</div>
+  <div class="qt">If the waiter ___ us the wrong order, we'll ask him to bring the correct dish.</div>
+  <div class="opts" data-correct="b">
+    <label class="opt"><input type="radio" name="c5" value="a"><span class="odot"></span>would bring</label>
+    <label class="opt"><input type="radio" name="c5" value="b"><span class="odot"></span>brings</label>
+    <label class="opt"><input type="radio" name="c5" value="c"><span class="odot"></span>brought</label>
+    <label class="opt"><input type="radio" name="c5" value="d"><span class="odot"></span>had brought</label>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<!-- ══════ PART 6 · AI VOCAB ══════ -->
+<div class="sec-head">
+  <div class="sec-n">06</div>
+  <div class="sec-title">Explain in English</div>
+  <div class="sec-badge ai">2 pts · AI check</div>
+</div>
+<div class="sec-hr"></div>
+<div class="sec-desc">Explain each food-related word in English using your own words. No translation! Even an approximate explanation earns 1 point. AI will check your answer.</div>
+
+<div class="vc" id="v1">
+  <div class="ai-badge">🤖 AI</div>
+  <div class="qn">Question 25</div>
+  <div class="v-word">portion</div>
+  <div class="v-pos">noun</div>
+  <div class="v-prompt">Explain what this word means in English:</div>
+  <textarea class="v-ta" id="v1-ans" placeholder="e.g. A portion is the amount of food…"></textarea>
+  <div class="ai-st" id="v1-st"></div>
+</div>
+
+<div class="vc" id="v2">
+  <div class="ai-badge">🤖 AI</div>
+  <div class="qn">Question 26</div>
+  <div class="v-word">canteen</div>
+  <div class="v-pos">noun</div>
+  <div class="v-prompt">Explain what this word means in English:</div>
+  <textarea class="v-ta" id="v2-ans" placeholder="e.g. A canteen is a place where…"></textarea>
+  <div class="ai-st" id="v2-st"></div>
+</div>
+
+<!-- STUDENT FORM -->
+<div class="sbox">
+  <div class="sbox-title">✏️ Enter Your Details Before Submitting</div>
+  <div class="srow">
+    <div class="sfield">
+      <label class="slabel">First &amp; Last Name</label>
+      <input type="text" id="sName" class="sinput" placeholder="e.g. Ivan Petrenko">
+    </div>
+    <div class="sfield">
+      <label class="slabel">Class</label>
+      <input type="text" id="sClass" class="sinput" placeholder="e.g. 10-B">
+    </div>
+  </div>
+  <div id="nwarn">⚠️ Please enter your name first.</div>
+</div>
+
+<div class="btn-row">
+  <button class="btn btn-p" onclick="submitTest()">Check &amp; Submit</button>
+  <button class="btn btn-s" onclick="resetTest()">Reset</button>
+</div>
+
+<div id="results">
+  <div class="res-top">
+    <div class="score-big" id="sPct">0%</div>
+    <div class="score-sub" id="sFrac">0 / 26</div>
+    <div class="res-title" id="rTitle"></div>
+    <div class="res-note" id="rNote"></div>
+    <div class="res-grid">
+      <div class="res-cell"><div class="res-num" id="rC">0</div><div class="res-label">Correct</div></div>
+      <div class="res-cell"><div class="res-num" id="rW">0</div><div class="res-label">Wrong</div></div>
+      <div class="res-cell"><div class="res-num" id="rS">0</div><div class="res-label">Skipped</div></div>
+      <div class="res-cell"><div class="res-num" id="rAI">0/2</div><div class="res-label">AI vocab</div></div>
+    </div>
+    <div class="sub-msg" id="subMsg"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const TOTAL = 26;
+const FORMSPREE_ID = 'mykdvyqn';
+let answered = new Set();
+let aiScores = {};
+
+// progress
+document.getElementById('pTotal').textContent = TOTAL;
+function updateProg() {
+  const n = answered.size;
+  document.getElementById('pCount').textContent = n;
+  document.getElementById('pFill').style.width = (n / TOTAL * 100) + '%';
+}
+
+document.querySelectorAll('.opts input[type="radio"]').forEach(r =>
+  r.addEventListener('change', () => { answered.add(r.closest('[id]').id); updateProg(); })
+);
+document.querySelectorAll('.fi').forEach(i =>
+  i.addEventListener('input', () => {
+    const c = i.closest('[id]');
+    if (i.value.trim()) answered.add(c.id); else answered.delete(c.id);
+    updateProg();
+  })
+);
+document.querySelectorAll('.v-ta').forEach(t =>
+  t.addEventListener('input', () => {
+    const c = t.closest('[id]');
+    if (t.value.trim().length > 4) answered.add(c.id); else answered.delete(c.id);
+    updateProg();
+  })
+);
+
+// AI vocab
+const vocabWords = { v1: 'portion', v2: 'canteen' };
+
+async function checkAI(id, word, expl) {
+  const st = document.getElementById(id + '-st');
+  const ta = document.getElementById(id + '-ans');
+  if (!expl || expl.trim().length < 4) {
+    st.className = 'ai-st err'; st.textContent = '✗ No explanation provided.'; aiScores[id] = 0; return;
+  }
+  st.className = 'ai-st checking'; st.textContent = '🤖 AI is checking your explanation…';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 120,
+        system: `You are a fair English teacher evaluating a B1-B2 student's vocabulary explanation. The student explains an English word IN ENGLISH without translation. Respond ONLY with valid JSON: {"score": 0 or 1, "feedback": "max 18 words in English"}. Score 1 if the explanation captures the core meaning, even if approximate. Score 0 only if completely wrong or empty.`,
+        messages: [{ role: 'user', content: `Word: "${word}"\nStudent's explanation: "${expl}"` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '{}';
+    const result = JSON.parse(text.replace(/```json|```/g, '').trim());
+    aiScores[id] = result.score || 0;
+    ta.className = 'v-ta ' + (result.score ? 'correct' : 'wrong');
+    st.className = 'ai-st ' + (result.score ? 'ok' : 'err');
+    st.textContent = (result.score ? '✓ ' : '✗ ') + (result.feedback || (result.score ? 'Good!' : 'Not quite right.'));
+  } catch {
+    const kw = { portion: ['amount','serving','quantity','how much','size','plate','food given'], canteen: ['school','cafeteria','place to eat','restaurant','food','lunch','workers','students'] };
+    const keys = kw[word] || [];
+    const e = expl.toLowerCase();
+    const sc = keys.filter(k => e.includes(k)).length >= 1 ? 1 : 0;
+    aiScores[id] = sc;
+    ta.className = 'v-ta ' + (sc ? 'correct' : 'wrong');
+    st.className = 'ai-st ' + (sc ? 'ok' : 'err');
+    st.textContent = sc ? '✓ Good — your explanation shows understanding.' : '✗ Try to describe the core meaning more clearly.';
+  }
+}
+
+// submit
+async function submitTest() {
+  const name = document.getElementById('sName').value.trim();
+  const cls = document.getElementById('sClass').value.trim();
+  if (!name) {
+    document.getElementById('nwarn').style.display = 'block';
+    document.getElementById('sName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  document.getElementById('nwarn').style.display = 'none';
+
+  let correct = 0, wrong = 0, skipped = 0;
+
+  // MCQ
+  document.querySelectorAll('.qc').forEach(card => {
+    const opts = card.querySelector('.opts');
+    if (!opts) return;
+    const cv = opts.dataset.correct;
+    const sel = card.querySelector('input[type="radio"]:checked');
+    const fb = card.querySelector('.fb');
+    card.querySelectorAll('.opt').forEach(o => o.classList.remove('correct','wrong'));
+    if (!sel) {
+      skipped++;
+      fb.textContent = '⚠️ Not answered.'; fb.className = 'fb show err';
+    } else {
+      const sopt = sel.closest('.opt');
+      if (sel.value === cv) {
+        sopt.classList.add('correct'); correct++;
+        fb.textContent = '✓ Correct!'; fb.className = 'fb show ok';
+      } else {
+        sopt.classList.add('wrong'); wrong++;
+        card.querySelectorAll('.opt').forEach(o => { if (o.querySelector('input').value === cv) o.classList.add('correct'); });
+        fb.textContent = `✗ Incorrect. Correct: (${cv.toUpperCase()}).`; fb.className = 'fb show err';
+      }
+    }
+  });
+
+  // Fill
+  document.querySelectorAll('.fi').forEach(inp => {
+    const ans = inp.dataset.answer.toLowerCase().trim();
+    const val = inp.value.toLowerCase().trim();
+    const card = inp.closest('[id]');
+    const fb = card ? card.querySelector('.fb') : null;
+    const alts = ans.split('/').map(a => a.trim());
+    if (!val) {
+      skipped++; inp.classList.remove('correct','wrong');
+    } else if (alts.some(a => val === a || val.includes(a.split(' ')[0]))) {
+      inp.classList.add('correct'); inp.classList.remove('wrong'); correct++;
+      if (fb) { fb.textContent = '✓ Correct!'; fb.className = 'fb show ok'; }
+    } else {
+      inp.classList.add('wrong'); inp.classList.remove('correct'); wrong++;
+      if (fb) { fb.textContent = `✗ Model answer: "${inp.dataset.answer}"`; fb.className = 'fb show err'; }
+    }
+  });
+
+  // AI
+  const aiPromises = Object.entries(vocabWords).map(([id, word]) =>
+    checkAI(id, word, document.getElementById(id + '-ans').value.trim())
+  );
+  await Promise.all(aiPromises);
+
+  const aiTotal = Object.values(aiScores).reduce((a, b) => a + b, 0);
+  correct += aiTotal;
+  wrong += (2 - aiTotal);
+
+  const pct = Math.round(correct / TOTAL * 100);
+  document.getElementById('sPct').textContent = pct + '%';
+  document.getElementById('sFrac').textContent = `${correct} / ${TOTAL}`;
+  document.getElementById('rC').textContent = correct;
+  document.getElementById('rW').textContent = wrong;
+  document.getElementById('rS').textContent = skipped;
+  document.getElementById('rAI').textContent = aiTotal + '/2';
+
+  let title, note;
+  if (pct >= 90) { title = '🏆 Excellent!'; note = 'Brilliant work! You have mastered Unit 6 vocabulary, grammar, and conditionals.'; }
+  else if (pct >= 75) { title = '👏 Very Good!'; note = 'Great effort! Review the questions you missed and focus on used to vs. would.'; }
+  else if (pct >= 60) { title = '👍 Good Job!'; note = 'You\'re on the right track. Pay extra attention to conditional forms and past tenses.'; }
+  else { title = '📚 Keep Practising!'; note = 'Revise the vocabulary and grammar from Unit 6 and try again. You can do it!'; }
+
+  document.getElementById('rTitle').textContent = title;
+  document.getElementById('rNote').textContent = note;
+  const panel = document.getElementById('results');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  sendResults(name, cls, correct, wrong, skipped, pct, aiTotal);
+}
+
+async function sendResults(name, cls, correct, wrong, skipped, pct, aiTotal) {
+  const msg = document.getElementById('subMsg');
+  msg.style.display = 'block'; msg.className = 'sub-msg sending';
+  msg.textContent = '📤 Sending results to teacher…';
+  const now = new Date().toLocaleString('uk-UA');
+  const aiAnswers = Object.entries(vocabWords).map(([id, word]) =>
+    `${word}: "${(document.getElementById(id+'-ans').value||'—').substring(0,80)}" [${aiScores[id]?'✓':'✗'}]`
+  ).join(' | ');
+  try {
+    const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name, class: cls || '—',
+        score: `${correct}/26 (${pct}%)`,
+        ai_vocab: `${aiTotal}/2`,
+        correct, wrong, skipped,
+        grade: pct>=90?'Excellent':pct>=75?'Very Good':pct>=60?'Good':'Needs Practice',
+        vocab_answers: aiAnswers,
+        date: now,
+        _subject: `🍽️ GET 200 Unit 6 Food — ${name} — ${pct}%`,
+      })
+    });
+    msg.className = res.ok ? 'sub-msg sent' : 'sub-msg error';
+    msg.textContent = res.ok ? '✅ Results sent to your teacher!' : '⚠️ Could not send. Please screenshot your results.';
+  } catch {
+    msg.className = 'sub-msg error';
+    msg.textContent = '⚠️ Could not send automatically. Please screenshot your results.';
+  }
+}
+
+function resetTest() {
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.fi').forEach(i => { i.value=''; i.className='fi'; });
+  document.querySelectorAll('.fi-wide').forEach(i => i.className='fi fi-wide');
+  document.querySelectorAll('.v-ta').forEach(t => { t.value=''; t.className='v-ta'; });
+  document.querySelectorAll('.ai-st').forEach(s => { s.className='ai-st'; s.textContent=''; });
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('correct','wrong'));
+  document.querySelectorAll('.fb').forEach(f => { f.textContent=''; f.className='fb'; });
+  document.getElementById('results').style.display='none';
+  document.getElementById('subMsg').style.display='none';
+  document.getElementById('sName').value='';
+  document.getElementById('sClass').value='';
+  document.getElementById('nwarn').style.display='none';
+  aiScores={}; answered.clear(); updateProg();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+updateProg();
+</script>
+</body>
+</html>
